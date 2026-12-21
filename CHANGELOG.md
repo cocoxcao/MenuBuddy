@@ -2,6 +2,9 @@
 
 Older versions: see the GitHub releases.
 
+## 0.3.7 — 2026-12-20
+- Settings › **Menu bar icon** shows whether MenuBuddy's icon is in the menu bar, with a **Put Back in Menu Bar** button for when it was removed by mistake. If macOS itself keeps the icon out (System Settings › Menu Bar), the button opens that page. No icon to click? Open MenuBuddy from Applications: Settings opens.
+
 ## 0.3.6 — 2026-11-15
 - Fixed the rest of the memory leak, the bigger part: while the drop-down was closed, MenuBuddy rebuilt its page every 30 seconds, and each rebuild kept about 0.4 MB (about 1 GB a day). The cause: the list of your menu bar apps was written out with its fields in a different order each time, so the same list looked new. The list is now written the same way every time, and the page rebuilds only when your apps really change.
 

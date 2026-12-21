@@ -59,6 +59,7 @@ final class SettingsWindowController: NSWindowController {
 struct SettingsView: View {
     @ObservedObject var model: AppModel
     @ObservedObject var insights = Insights.shared
+    @ObservedObject var menuBarIcon = MenuBarIcon.shared
     @Environment(\.colorScheme) private var scheme
     @State private var openAtLogin = SMAppService.mainApp.status == .enabled
     @State private var lower = Lower.options
@@ -290,12 +291,37 @@ struct SettingsView: View {
                     }
                     openAtLogin = SMAppService.mainApp.status == .enabled
                 }
+            iconInMenuBar.padding(.top, 6)
             permissions.padding(.top, 6)
-            Text("Right-click the MenuBuddy icon for Settings and Quit. ⌘-drag it in the menu bar to move it.")
+            Text("Right-click the MenuBuddy icon for Settings and Quit. ⌘-drag it in the menu bar to move it. No icon? Open MenuBuddy from Applications to get here.")
                 .font(.caption).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 4)
         }
+    }
+
+    /// Settings → Menu bar icon: puts MenuBuddy's icon back after it was dragged off or switched off.
+    private var iconInMenuBar: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text("Menu bar icon").font(.headline)
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Image(systemName: menuBarIcon.showing ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
+                    .foregroundStyle(menuBarIcon.showing ? .green : .orange)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(menuBarIcon.showing ? "In the menu bar" : "Not in the menu bar")
+                    // Two lines are always kept, so the window does not change size with the message.
+                    Text(menuBarIcon.blocked ? "Switch MenuBuddy on in System Settings → Menu Bar."
+                                             : "If the icon goes away, this brings it back near the clock.")
+                        .font(.caption).foregroundStyle(.secondary)
+                        .lineLimit(2, reservesSpace: true)
+                }
+                Spacer()
+                Button("Put Back in Menu Bar") { menuBarIcon.putBack() }
+                    .help("Puts the icon back near the clock")
+            }
+        }
+        // The icon can go or come back while Settings is open.
+        .onReceive(Timer.publish(every: 2, on: .main, in: .common).autoconnect()) { _ in menuBarIcon.refresh() }
     }
 
     /// Settings → Permissions: always here, so Accessibility can be turned on or off in one click.

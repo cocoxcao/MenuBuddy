@@ -106,6 +106,7 @@ Pay too much and the screen gives you change.
   options for the hover, the corner, showing only icons hidden behind the notch, including
   Apple's own icons, and open at login, and an Insights tab: how often you open MenuBuddy, which
   apps you click most, and your daily average.
+- **Put the icon back:** removed it by mistake? Open MenuBuddy from Applications, then click **Put Back in Menu Bar** in Settings.
 - **Move the icon:** ⌘-drag it in the menu bar. Keep it near the clock so the notch can't hide it.
 
 MenuBuddy needs **Accessibility** access (System Settings → Privacy & Security → Accessibility,
@@ -141,9 +142,9 @@ Accessibility only to list your menu bar apps and click the one you pick.
 ## Privacy
 
 <!-- site:privacy -->
-- **No network:** no analytics, no automatic update checks, nothing sent anywhere. The one exception
-  is **Check for Updates…** in the menu or Settings: only when you click it, MenuBuddy asks GitHub for the latest
-  version number, and downloads it only if you choose Update. The theme pages are files
+- **No network, except for updates:** no analytics, nothing about you sent anywhere. The one exception
+  is **Check for Updates…**: when you click it, and by itself once every 2 weeks (Settings turns that off), MenuBuddy asks
+  GitHub for the latest version number, and downloads it only if you choose Update. The theme pages are files
   inside the app, and a WebKit content rule list<!-- site:omit --> (`WebGuard.swift`)<!-- /site:omit --> blocks every load that isn't
   a local file or data URL (images, scripts, fonts, fetch, beacons, frames, navigation), so a page
   couldn't reach the internet even if it tried.

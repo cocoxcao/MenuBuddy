@@ -14,21 +14,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var bag = Set<AnyCancellable>()
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        // New status items land on the left of the others, which is where the notch hides them.
-        // Ask for a spot near the clock instead (only until the user drags it somewhere).
-        let positionKey = "NSStatusItem Preferred Position MenuBuddy"
-        if UserDefaults.standard.object(forKey: positionKey) == nil {
-            UserDefaults.standard.set(110.0, forKey: positionKey)
+        makeStatusItem()
+        MenuBarIcon.shared.item = { [weak self] in self?.statusItem }
+        MenuBarIcon.shared.showAgain = { [weak self] in self?.putIconBack() }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self] in
+            MenuBarIcon.shared.refresh()
+            NSLog("MenuBuddy icon: %@", MenuBarIcon.describe(self?.statusItem))
         }
-        statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)   // the pill is 28 pt wide; a square item (~22 pt) cuts its sides
-        statusItem.autosaveName = "MenuBuddy"
-        if let button = statusItem.button {
-            button.target = self
-            button.action = #selector(statusClicked)
-            button.sendAction(on: [.leftMouseUp, .rightMouseUp])
-            button.toolTip = "MenuBuddy"
-        }
-        updateStatusIcon()
 
         panel.anchorFrame = { [weak self] in self?.statusItem.button?.window?.frame }
         panel.themeView.onReady = { [weak self] in self?.pushApps() }
@@ -69,6 +61,37 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     // MARK: - Status item
+
+    private static let positionKey = "NSStatusItem Preferred Position MenuBuddy"
+    private static let nearClock = 110.0
+
+    private func makeStatusItem() {
+        // New status items land on the left of the others, which is where the notch hides them.
+        // Ask for a spot near the clock instead (only until the user drags it somewhere).
+        if UserDefaults.standard.object(forKey: Self.positionKey) == nil {
+            UserDefaults.standard.set(Self.nearClock, forKey: Self.positionKey)
+        }
+        statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)   // the pill is 28 pt wide; a square item (~22 pt) cuts its sides
+        statusItem.autosaveName = "MenuBuddy"
+        statusItem.isVisible = true   // a drag off the menu bar is remembered; an app that runs shows its icon
+        if let button = statusItem.button {
+            button.target = self
+            button.action = #selector(statusClicked)
+            button.sendAction(on: [.leftMouseUp, .rightMouseUp])
+            button.toolTip = "MenuBuddy"
+        }
+        updateStatusIcon()
+    }
+
+    /// Settings → Put Back in Menu Bar: shows the icon again at its first place, near the clock.
+    /// Hiding an icon makes macOS forget its place, so the place is set again before it shows; without
+    /// that, or with a new status item of the same name, it lands on the far left (macOS 27).
+    private func putIconBack() {
+        panel.hide()
+        statusItem.isVisible = false
+        UserDefaults.standard.set(Self.nearClock, forKey: Self.positionKey)
+        statusItem.isVisible = true
+    }
 
     /// Sets the icon once per theme. The image picks its light or dark ink itself each time AppKit
     /// draws it (see StatusIcon.menuBar), so nothing here watches the menu bar's appearance.
@@ -118,6 +141,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if settings == nil { settings = SettingsWindowController(model: model) }
         settings?.present()
         model.refresh()
+        MenuBarIcon.shared.refresh()
     }
 
     // MARK: - Panel
